@@ -37,6 +37,9 @@ module.exports = {
     GMC: ['Sierra', 'Terrain', 'Acadia', 'Yukon'],
     Dodge: ['Charger', 'Challenger', 'Ram 1500', 'Durango']
   },
+  ENGINES: ['1.5L 4-cyl', '1.8L 4-cyl', '2.0L 4-cyl', '2.0L Turbo', '2.4L 4-cyl', '2.5L 4-cyl', '3.3L V6', '3.5L V6', '3.6L V6', '5.0L V8', '5.3L V8', '5.7L V8'],
+  ENGINE_OTHER: 'Other (type)',
+  ENGINE_UNSURE: "I'm not sure",
   POPULAR_WINDOW: '10 AM to 12 PM',
   WINDOWS: ['8 to 10 AM', '10 AM to 12 PM', '12 to 2 PM', '2 to 4 PM', '4 to 6 PM', '6 to 8 PM'],
   MECHANICS: [

@@ -49,8 +49,10 @@ function card(j, mine) {
   else if (j.status === 'claimed') acts = `<div class="acts"><button class="btn btn-primary btn-block" data-st="enroute" data-id="${j.id}">I'm on my way</button></div>`;
   else if (j.status === 'enroute') acts = `<div class="acts"><button class="btn btn-primary btn-block" data-st="completed" data-id="${j.id}">Mark completed</button></div>`;
   const contact = mine ? `<div class="contact"><b>${esc(j.name)}</b> &middot; <a href="tel:${esc(j.phone)}">${esc(j.phone)}</a><br>${esc(j.address || '')}${j.notes ? '<br><i class="mute">' + esc(j.notes) + '</i>' : ''}</div>` : '';
+  const more = vehicleBits(j).filter(x => x !== j.engine);
   return `<div class="jc ${j.status}" data-job="${j.id}" data-status="${j.status}"><div class="h"><div><h3>${esc(j.jobName)}${demo}</h3>
-    <div class="meta">${esc(j.area)} &middot; ${fmtDate(j.date)}, ${esc(j.window)}</div><div class="meta">${esc(j.vehicle)} &middot; #${j.id}</div></div>
+    <div class="meta">${esc(j.area)} &middot; ${fmtDate(j.date)}, ${esc(j.window)}</div>
+    <div class="veh-line">${esc(vehicleLabel(j))}${j.engine ? ' &middot; ' + esc(j.engine) : ''}${more.length ? '<span class="more">' + esc(more.join(' · ')) + '</span>' : ''}<span class="more">#${j.id}</span></div></div>
     <div class="pay"><small>Your payout</small><b class="payout">${money(j.payout)}</b><small>of ${money(j.price)}</small></div></div>${mine ? stepper(j.status) : ''}${contact}${acts}</div>`;
 }
 function render() {

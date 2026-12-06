@@ -41,8 +41,18 @@
     <div class="card rv">
     <form id="qform" novalidate>
       <label class="l" style="margin-top:0">Vehicle</label>
-      <div class="row2"><div class="field" data-f="make"><input name="make" placeholder="Make" list="dl-makes" autocomplete="off"><div class="fe"></div></div><div class="field" data-f="model"><input name="model" placeholder="Model" autocomplete="off"><div class="fe"></div></div></div>
-      <div class="field" data-f="year" style="margin-top:10px"><select name="year" class="years"></select></div>
+      <div class="field" data-f="year"><select name="year" class="years"></select><div class="fe"></div></div>
+      <div class="row2" style="margin-top:10px"><div class="field" data-f="make"><input name="make" placeholder="Make" list="dl-makes" autocomplete="off"><div class="fe"></div></div><div class="field" data-f="model"><input name="model" placeholder="Model" autocomplete="off"><div class="fe"></div></div></div>
+      <label class="l">Engine size</label>
+      <div class="field" data-f="engine"><div class="chips engines" id="q-engines"></div>
+        <input type="hidden" name="engine" id="q-engine">
+        <input id="q-engine-custom" class="hidden" placeholder="Type the engine size" autocomplete="off" style="margin-top:10px">
+        <div class="fe"></div></div>
+      <div class="row2"><div><label class="l">Trim <span class="opt">(optional)</span></label><input name="trim" placeholder="EX, XLT, LE"></div>
+        <div><label class="l">Mileage <span class="opt">(optional)</span></label><div class="field" data-f="mileage"><input name="mileage" inputmode="numeric" placeholder="84200"><div class="fe"></div></div></div></div>
+      <label class="l">VIN <span class="opt">(optional)</span></label>
+      <div class="field" data-f="vin"><input name="vin" maxlength="17" placeholder="17 characters" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <p class="hint">Helps us get the exact parts. It's on your dash by the windshield or your insurance card.</p><div class="fe"></div></div>
       <label class="l">What is going on?</label><div class="field" data-f="issue"><textarea name="issue" rows="3" placeholder="Grinding noise when I brake..."></textarea><div class="fe"></div></div>
       <label class="l">Area</label><div class="field"><select name="area" class="areas"></select></div>
       <div class="row2"><div><label class="l">Name</label><div class="field" data-f="name"><input name="name" autocomplete="name"><div class="fe"></div></div></div><div><label class="l">Phone</label><div class="field" data-f="phone"><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(214) 555-0123"><div class="fe"></div></div></div></div>
@@ -76,11 +86,27 @@
 <script src="/common.js"></script>
 <script>
 let CFG, step = 1;
-const S = { jobId: '', year: '', make: '', model: '', notes: '', area: '', address: '', date: '', window: '', name: '', phone: '' };
-let showOtherMake = false;
+const S = { jobId: '', year: '', make: '', model: '', engine: '', trim: '', vin: '', mileage: '', notes: '', area: '', address: '', date: '', window: '', name: '', phone: '' };
+let showOtherMake = false, showOtherEngine = false;
 const WSTART = [8, 10, 12, 14, 16, 18];
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const yearsList = () => { const y = new Date().getFullYear() + 1, o = ['<option value="">Year</option>']; for (let i = y; i >= 1996; i--) o.push(`<option>${i}</option>`); return o.join(''); };
+const engineOpts = () => [...CFG.engines, CFG.engineOther, CFG.engineUnsure];
+function engineChips(selected, otherOn) {
+  return engineOpts().map(e => {
+    const on = e === CFG.engineOther ? otherOn : (!otherOn && selected === e);
+    return `<button type="button" class="chip ${on ? 'on' : ''}" data-eng="${esc(e)}">${esc(e)}</button>`;
+  }).join('');
+}
+function pullBody() { $$('#body [name]').forEach(el => { S[el.name] = el.value; }); }
+function renderQEngines(otherOn) {
+  const sel = $('#q-engine').value;
+  $('#q-engines').innerHTML = engineChips(sel, !!otherOn);
+  const custom = $('#q-engine-custom');
+  custom.classList.toggle('hidden', !otherOn);
+  if (!otherOn) custom.value = '';
+}
+
 
 function availDays() {
   const now = new Date(), out = [];
@@ -104,6 +130,7 @@ function defaults() {
   $$('.areas').forEach(s => s.innerHTML = '<option value="">Choose your area</option>' + CFG.areas.map(a => `<option>${esc(a)}</option>`).join(''));
   $$('.years').forEach(s => s.innerHTML = yearsList());
   $('#dl-makes').innerHTML = CFG.makes.filter(m => m !== 'Other').map(m => `<option value="${m}">`).join('');
+  renderQEngines();
   reveal();
   new IntersectionObserver(([e]) => $('#stick').classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 }).observe($('#heroCta'));
   const q = new URLSearchParams(location.search).get('book'); if (q) openBook(q === '1' ? undefined : q);
@@ -119,7 +146,7 @@ function openBook(job) {
 }
 function closeBook(reset) {
   $('#sheet').classList.add('hidden'); document.body.style.overflow = ''; $('#stick').style.display = '';
-  if (reset) { Object.keys(S).forEach(k => S[k] = ''); showOtherMake = false; }
+  if (reset) { Object.keys(S).forEach(k => S[k] = ''); showOtherMake = false; showOtherEngine = false; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').classList.contains('hidden')) closeBook(); });
 const job = () => CFG.jobs.find(j => j.id === S.jobId);
@@ -135,6 +162,13 @@ function paneHtml() {
       <label class="l">Make</label><div class="chips makes" id="makes">${mk}</div>
       ${showOtherMake ? fld('make', `<input name="make" value="${esc(S.make)}" placeholder="Type the make" autocomplete="off" style="margin-top:10px">`) : '<div class="field" data-f="make"><div class="fe"></div></div>'}
       ${fld('model', `<input name="model" value="${esc(S.model)}" placeholder="${S.make ? 'e.g. ' + ((CFG.models[S.make] || ['Model'])[0]) : 'Model'}" list="dl-models" autocomplete="off"><datalist id="dl-models">${models}</datalist>`, 'Model')}
+      <label class="l">Engine size</label>
+      <div class="field" data-f="engine"><div class="chips engines" id="engines">${engineChips(S.engine, showOtherEngine)}</div>
+        ${showOtherEngine ? `<input name="engine" value="${esc(S.engine)}" placeholder="Type the engine size" autocomplete="off" style="margin-top:10px">` : `<input type="hidden" name="engine" value="${esc(S.engine)}">`}
+        <div class="fe"></div></div>
+      <div class="row2">${fld('trim', `<input name="trim" value="${esc(S.trim)}" placeholder="EX, XLT, LE" autocomplete="off">`, 'Trim <span class="opt">(optional)</span>')}
+        ${fld('mileage', `<input name="mileage" value="${esc(S.mileage)}" inputmode="numeric" placeholder="84200">`, 'Mileage <span class="opt">(optional)</span>')}</div>
+      ${fld('vin', `<input name="vin" value="${esc(S.vin)}" maxlength="17" placeholder="17 characters" autocapitalize="characters" autocomplete="off" spellcheck="false"><p class="hint">Helps us get the exact parts. It's on your dash by the windshield or your insurance card.</p>`, 'VIN <span class="opt">(optional)</span>')}
       ${fld('notes', `<input name="notes" value="${esc(S.notes)}" placeholder="Won't start, parked on level 2... (optional)">`, 'Anything we should know?')}`;
   }
   if (step === 3) {
@@ -151,7 +185,7 @@ function paneHtml() {
   const j = job();
   return `<h2>Last step.</h2><p class="sub">Who should we text?</p>
     <div class="row2">${fld('name', `<input name="name" value="${esc(S.name)}" autocomplete="name">`, 'Name')}${fld('phone', `<input name="phone" type="tel" inputmode="tel" value="${esc(S.phone)}" autocomplete="tel" placeholder="(214) 555-0123">`, 'Phone')}</div>
-    <div class="summary"><div><b>${esc(j.name)}</b><div class="fine">${fmtDate(S.date)}, ${esc(S.window)} &middot; ${esc(S.area)}</div><div class="fine">${esc(S.year + ' ' + S.make + ' ' + S.model)}</div></div><div class="price"><small>Starting at</small><b>${money(j.price)}</b></div></div>
+    <div class="summary"><div><b>${esc(j.name)}</b><div class="fine">${fmtDate(S.date)}, ${esc(S.window)} &middot; ${esc(S.area)}</div><div class="fine">${esc(vehicleLabel(S))}${S.engine ? ' · ' + esc(S.engine) : ''}${S.trim ? ' · ' + esc(S.trim) : ''}</div></div><div class="price"><small>Starting at</small><b>${money(j.price)}</b></div></div>
     <div class="deposit"><div class="hd"><span>Deposit <span class="tag">Demo, not charged</span></span><span>${money(CFG.deposit)}</span></div>
       <p>In the live site, a small deposit holds your slot and comes off your final bill. Card entry would go here. In this demo nothing is charged.</p>
       <div class="fakecard"><input disabled placeholder="Card number"><input disabled placeholder="MM/YY"><input disabled placeholder="CVC"></div></div>`;
@@ -167,7 +201,9 @@ function show(n, keep) {
 }
 const RULES = {
   1: { jobId: v => v ? '' : 'Pick a repair to continue.' },
-  2: { year: v => v ? '' : 'Choose your vehicle year.', make: v => v.trim() ? '' : 'Choose or type the make.', model: v => v.trim() ? '' : 'Add the model, like Camry.' },
+  2: { year: v => v ? '' : 'Choose your vehicle year.', make: v => v.trim() ? '' : 'Choose or type the make.', model: v => v.trim() ? '' : 'Add the model, like Camry.',
+    engine: v => (v && v.trim() && v !== CFG.engineOther) ? '' : "Pick an engine size, or I'm not sure.",
+    vin: v => vinCheck(v), mileage: v => mileCheck(v) },
   3: { area: v => v ? '' : 'Choose your area.', address: v => v.trim().length >= 4 ? '' : 'Add a street address or cross streets.' },
   4: { name: v => v.trim() ? '' : 'Add your name.', phone: v => v.replace(/\D/g, '').length >= 10 ? '' : 'Phone needs 10 digits.' }
 };
@@ -180,15 +216,18 @@ function validate(n, only) {
 }
 // delegated input handling
 $('#body').addEventListener('click', e => {
-  const jo = e.target.closest('.jopt'), mk = e.target.closest('[data-make]'), dy = e.target.closest('[data-day]'), wn = e.target.closest('[data-win]');
+  const jo = e.target.closest('.jopt'), mk = e.target.closest('[data-make]'), en = e.target.closest('#engines [data-eng]'), dy = e.target.closest('[data-day]'), wn = e.target.closest('[data-win]');
   if (jo) { S.jobId = jo.dataset.v; $$('.jopt').forEach(x => x.classList.toggle('on', x === jo)); setTimeout(() => show(2), 220); }
-  if (mk) { const m = mk.dataset.make; if (m === 'Other') { showOtherMake = true; S.make = ''; } else { showOtherMake = false; S.make = m; } S.model = $('#body [name=model]') ? $('#body [name=model]').value : S.model; const y = $('#body [name=year]'); if (y) S.year = y.value; const nt = $('#body [name=notes]'); if (nt) S.notes = nt.value; show(2, true); setErr('make', ''); if (showOtherMake) $('#body [name=make]').focus(); }
+  if (mk) { pullBody(); const m = mk.dataset.make; if (m === 'Other') { showOtherMake = true; S.make = ''; } else { showOtherMake = false; S.make = m; } show(2, true); setErr('make', ''); if (showOtherMake) $('#body [name=make]').focus(); }
+  if (en) { pullBody(); const v = en.dataset.eng; if (v === CFG.engineOther) { showOtherEngine = true; if (CFG.engines.includes(S.engine) || S.engine === CFG.engineUnsure) S.engine = ''; } else { showOtherEngine = false; S.engine = v; } show(2, true); setErr('engine', ''); if (showOtherEngine) { const i = $('#body [name=engine]'); i && i.focus(); } }
   if (dy) { S.date = dy.dataset.day; defaults(); show(3, true); }
   if (wn && !wn.disabled) { S.window = wn.dataset.win; $$('#wins .chip').forEach(x => x.classList.toggle('on', x === wn)); }
 });
 $('#body').addEventListener('input', e => {
   const t = e.target; if (!t.name) return;
   if (t.name === 'phone') { const d = t.value.replace(/\D/g, '').slice(0, 10); t.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d; }
+  if (t.name === 'vin') t.value = t.value.replace(/[\s-]/g, '').toUpperCase().slice(0, 17);
+  if (t.name === 'mileage') t.value = t.value.replace(/[^0-9,]/g, '').slice(0, 9);
   S[t.name] = t.value; const f = t.closest('.field'); if (f && f.classList.contains('invalid')) validate(step, t.name);
 });
 $('#body').addEventListener('change', e => { const t = e.target; if (t.name) { S[t.name] = t.value; validate(step, t.name); if (t.name === 'make') {} } });
@@ -200,12 +239,12 @@ $('#next').onclick = async () => {
   $('#next').disabled = true; $('#next').textContent = 'Booking...';
   try {
     const r = await api('/api/bookings', S);
-    const veh = `${S.year} ${S.make} ${S.model}`;
+    const veh = [vehicleLabel(S), S.engine, S.trim].filter(Boolean).join(' · '); const vehMore = vehicleBits(S).filter(x => x !== S.engine && x !== S.trim).join(' · ');
     $('#flow').style.display = 'none'; $('#prog').style.display = 'none'; $('#stepLabel').textContent = ''; $('#back').hidden = true;
     const d = $('#done'); d.style.display = 'flex';
     d.innerHTML = `<div class="sh-body"><div class="confirm"><svg class="check" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40"/><path d="M24 41l11 11 21-23"/></svg>
       <h2 style="font-size:34px">You're booked.</h2><p class="sub" style="margin-top:4px">Your booking number</p><div class="big" id="bid">${esc(r.id)}</div>
-      <dl class="kv"><div><dt>Repair</dt><dd>${esc(r.jobName)}</dd></div><div><dt>Vehicle</dt><dd>${esc(veh)}</dd></div><div><dt>When</dt><dd>${fmtDate(r.date)}, ${esc(r.window)}</dd></div><div><dt>Where</dt><dd>${esc(r.area)}</dd></div><div><dt>Starting at</dt><dd>${money(r.price)}</dd></div><div><dt>Deposit</dt><dd>${money(r.deposit)} (demo, not charged)</dd></div></dl>
+      <dl class="kv"><div><dt>Repair</dt><dd>${esc(r.jobName)}</dd></div><div><dt>Vehicle</dt><dd>${esc(veh)}${vehMore ? '<div class="fine">' + esc(vehMore) + '</div>' : ''}</dd></div><div><dt>When</dt><dd>${fmtDate(r.date)}, ${esc(r.window)}</dd></div><div><dt>Where</dt><dd>${esc(r.area)}</dd></div><div><dt>Starting at</dt><dd>${money(r.price)}</dd></div><div><dt>Deposit</dt><dd>${money(r.deposit)} (demo, not charged)</dd></div></dl>
       <ol class="next"><li><span><b>A mechanic claims your job.</b> You get a text with their name.</span></li><li><span><b>They head your way.</b> Another text when they are on the road.</span></li><li><span><b>Fixed where you parked.</b> You OK the final price first.</span></li></ol>
       <p class="fine">Demo: no texts are sent and the deposit was not charged.</p></div></div>
       <div class="sh-foot"><button class="btn btn-primary btn-block" id="doneBtn">Done</button></div>`;
@@ -214,11 +253,30 @@ $('#next').onclick = async () => {
 };
 
 /* ---------- quote form ---------- */
-const QR = { make: v => v.trim() ? '' : 'Add the make.', model: v => v.trim() ? '' : 'Add the model.', issue: v => v.trim().length > 3 ? '' : 'Tell us what is going on.', name: v => v.trim() ? '' : 'Add your name.', phone: v => v.replace(/\D/g, '').length >= 10 ? '' : 'Phone needs 10 digits.' };
-$('#qform').addEventListener('input', e => { if (e.target.name === 'phone') { const d = e.target.value.replace(/\D/g, '').slice(0, 10); e.target.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d; } const f = e.target.closest('.field'); if (f && f.classList.contains('invalid')) f.classList.remove('invalid'); });
+const QR = { year: v => v ? '' : 'Choose your vehicle year.', make: v => v.trim() ? '' : 'Add the make.', model: v => v.trim() ? '' : 'Add the model.',
+  engine: v => (v && v.trim() && v !== CFG.engineOther) ? '' : "Pick an engine size, or I'm not sure.",
+  issue: v => v.trim().length > 3 ? '' : 'Tell us what is going on.', name: v => v.trim() ? '' : 'Add your name.', phone: v => v.replace(/\D/g, '').length >= 10 ? '' : 'Phone needs 10 digits.',
+  vin: v => vinCheck(v), mileage: v => mileCheck(v) };
+$('#q-engines').addEventListener('click', e => {
+  const c = e.target.closest('[data-eng]'); if (!c) return;
+  const v = c.dataset.eng, other = v === CFG.engineOther;
+  $('#q-engine').value = other ? '' : v; renderQEngines(other); if (other) $('#q-engine-custom').focus();
+  const f = $('#qform .field[data-f=engine]'); f.classList.remove('invalid');
+});
+$('#q-engine-custom').addEventListener('input', e => { $('#q-engine').value = e.target.value; });
+$('#qform').addEventListener('input', e => {
+  const t = e.target;
+  if (t.name === 'phone') { const d = t.value.replace(/\D/g, '').slice(0, 10); t.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d; }
+  if (t.name === 'vin') t.value = t.value.replace(/[\s-]/g, '').toUpperCase().slice(0, 17);
+  if (t.name === 'mileage') t.value = t.value.replace(/[^0-9,]/g, '').slice(0, 9);
+  const f = t.closest('.field'); if (f && f.classList.contains('invalid')) f.classList.remove('invalid');
+});
 $('#qform').onsubmit = async e => {
-  e.preventDefault(); $('#qerr').textContent = ''; const f = Object.fromEntries(new FormData(e.target)); let bad = false;
-  for (const [k, r] of Object.entries(QR)) { const m = r(f[k] || ''), el = $(`#qform .field[data-f="${k}"]`); el.classList.toggle('invalid', !!m); $('.fe', el).textContent = m; bad = bad || !!m; }
+  e.preventDefault(); $('#qerr').textContent = ''; const f = Object.fromEntries(new FormData(e.target));
+  if ($('#q-engine-custom') && !$('#q-engine-custom').classList.contains('hidden')) f.engine = $('#q-engine-custom').value;
+  else f.engine = $('#q-engine').value;
+  let bad = false;
+  for (const [k, r] of Object.entries(QR)) { const m = r(f[k] || ''), el = $(`#qform .field[data-f="${k}"]`); if (!el) continue; el.classList.toggle('invalid', !!m); const fe = $('.fe', el); if (fe) fe.textContent = m; bad = bad || !!m; }
   if (bad) return;
   try { const r = await api('/api/quotes', f); $('#qid').textContent = r.id; e.target.classList.add('hidden'); $('#qdone').classList.remove('hidden'); } catch (err) { $('#qerr').textContent = err.message; }
 };

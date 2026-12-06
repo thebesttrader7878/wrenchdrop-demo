@@ -43,3 +43,24 @@ function reveal() {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -30px 0px' });
   els.forEach(e => io.observe(e));
 }
+
+function vinCheck(v) {
+  const s = String(v || '').replace(/[\s-]/g, '').toUpperCase();
+  if (!s) return '';
+  if (s.length !== 17 || /[IOQ]/.test(s) || /[^A-HJ-NPR-Z0-9]/.test(s)) return 'VIN is 17 characters, with no I, O or Q.';
+  return '';
+}
+function mileCheck(v) {
+  if (!String(v || '').trim()) return '';
+  if (!/^\d{1,7}$/.test(String(v).replace(/,/g, ''))) return 'Mileage should be a number.';
+  return '';
+}
+function vehicleLabel(v) { return [v.year, v.make, v.model].filter(Boolean).join(' '); }
+function vehicleBits(v) {
+  const bits = [];
+  if (v.engine) bits.push(v.engine);
+  if (v.trim) bits.push(v.trim);
+  if (v.mileage) bits.push(Number(String(v.mileage).replace(/,/g, '')).toLocaleString('en-US') + ' mi');
+  if (v.vin) bits.push('VIN ' + v.vin);
+  return bits;
+}
