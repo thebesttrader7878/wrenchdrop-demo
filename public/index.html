@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BRAND | Mobile mechanic at your door in Dallas</title>
+<meta name="description" content="Upfront prices. A mechanic at your door. Fast reply. Book a mobile mechanic anywhere in Dallas.">
+<meta name="theme-color" content="#0d1b2a"><link rel="stylesheet" href="/styles.css"></head><body>
+<div class="demo-bar">Demo site. Bookings are not real and nothing is charged.</div>
+<header class="top"><div class="in"><a class="logo" href="/"><span class="mark"></span><span data-brand></span></a>
+<button class="btn btn-primary btn-sm" onclick="openBook()">Book now</button></div></header>
+
+<section class="hero"><div class="in">
+  <span class="pill"><span class="dot"></span> Mobile mechanics across Dallas</span>
+  <h1>Car trouble?<br><em>We come to you.</em></h1>
+  <p class="sub">Pick your repair, see the price up front, and a mechanic shows up at your home or work. No tow, no waiting room.</p>
+  <div class="ctas"><button class="btn btn-primary" onclick="openBook()">Book a repair</button><a class="btn btn-ghost" href="#quote">Get a quote</a></div>
+  <div class="points">
+    <div class="point"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><b>Upfront pricing</b><span>See the starting price before you book. You OK the final price before any work starts.</span></div></div>
+    <div class="point"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></div><div><b>A mechanic at your door</b><span>Driveway, parking lot or office garage. We bring the tools and the parts.</span></div></div>
+    <div class="point"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div><div><b>Fast reply</b><span>Book in about a minute. A mechanic claims your job and you get a text with who is coming.</span></div></div>
+  </div>
+</div></section>
+
+<section class="blk" id="menu">
+  <h2>Pick your repair</h2>
+  <p class="lead">Starting prices for parts and labor on most cars. Final price depends on your vehicle and parts.</p>
+  <div class="menu" id="jobs"></div>
+  <p class="fine" style="margin-top:12px">Trucks, European and luxury vehicles usually cost more. Not on the list? <a href="#quote">Ask for a quote</a>.</p>
+</section>
+
+<section class="blk">
+  <h2>How it works</h2><p class="lead">Four steps. Zero waiting rooms.</p>
+  <div class="how">
+    <div class="step"><div class="n">1</div><b>Pick a repair</b><span>Or tell us what is going on and get a quote.</span></div>
+    <div class="step"><div class="n">2</div><b>Choose a time</b><span>Pick a day and a 2 hour window that works.</span></div>
+    <div class="step"><div class="n">3</div><b>A mechanic claims it</b><span>You get their name and a heads up when they are on the way.</span></div>
+    <div class="step"><div class="n">4</div><b>Fixed where you parked</b><span>Pay when the job is done. Your deposit comes off the bill.</span></div>
+  </div>
+</section>
+
+<section class="blk" id="quote">
+  <div class="card" style="max-width:640px">
+    <h2>Need something else?</h2><p class="lead">Describe the problem. We will text you a price.</p>
+    <form id="qform">
+      <div class="row3"><div><label>Year</label><input name="year" inputmode="numeric" maxlength="4" placeholder="2016"></div><div><label>Make</label><input name="make" placeholder="Toyota"></div><div><label>Model</label><input name="model" placeholder="Camry"></div></div>
+      <label>What is going on?</label><textarea name="issue" rows="3" placeholder="Grinding noise when I brake, started last week..."></textarea>
+      <label>Area</label><select name="area" class="areas"></select>
+      <div class="row"><div><label>Name</label><input name="name" autocomplete="name"></div><div><label>Phone</label><input name="phone" type="tel" autocomplete="tel" placeholder="(214) 555-0123"></div></div>
+      <div class="err" id="qerr"></div>
+      <button class="btn btn-dark btn-block" style="margin-top:12px">Request a quote</button>
+    </form>
+    <div id="qdone" class="hidden confirm"><div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><h3>Got it!</h3><p>Quote request <b id="qid"></b> is in. Expect a text soon.</p><p class="fine">(Demo: no text is actually sent.)</p></div>
+  </div>
+</section>
+
+<footer><p><b data-brand></b> &middot; Mobile mechanics in Dallas, TX</p>
+<p>Prices shown are starting prices. Demo site, no real bookings or payments.</p>
+<p><a href="/mechanic">Mechanic login</a> &nbsp;&middot;&nbsp; <a href="/admin">Admin</a></p></footer>
+
+<!-- booking sheet -->
+<div class="sheet-bg hidden" id="sheet"><div class="sheet">
+  <button class="x" onclick="closeBook()" aria-label="Close">&times;</button>
+  <div id="flow">
+    <h2 style="font-size:22px">Book a mechanic</h2>
+    <div class="progress"><i class="on"></i><i></i><i></i></div>
+    <form id="bform" novalidate>
+      <div data-step="1">
+        <label>Repair</label><select name="jobId" id="jobSel"></select>
+        <label>Your vehicle</label>
+        <div class="row3"><input name="year" inputmode="numeric" maxlength="4" placeholder="Year"><input name="make" placeholder="Make"><input name="model" placeholder="Model"></div>
+        <label>Anything we should know? (optional)</label><input name="notes" placeholder="Car won't start, parked in garage level 2...">
+      </div>
+      <div data-step="2" class="hidden">
+        <label>Area</label><select name="area" class="areas"></select>
+        <label>Street address</label><input name="address" autocomplete="street-address" placeholder="Where is the car parked?">
+        <label>Day</label><div class="chips" id="days"></div><input type="hidden" name="date">
+        <label>Time window</label><div class="chips" id="wins"></div><input type="hidden" name="window">
+      </div>
+      <div data-step="3" class="hidden">
+        <div class="row"><div><label>Name</label><input name="name" autocomplete="name"></div><div><label>Phone</label><input name="phone" type="tel" autocomplete="tel" placeholder="(214) 555-0123"></div></div>
+        <div class="summary" style="margin-top:14px"><div><b id="sumJob"></b><div class="fine" id="sumWhen"></div></div><div class="price"><small>Starting at</small><b id="sumPrice"></b></div></div>
+        <div class="deposit">
+          <div class="hd"><span>Deposit <span class="tag">Demo, not charged</span></span><span id="depAmt"></span></div>
+          <p class="fine" style="margin:6px 0 0">In the live site, a small deposit holds your slot and comes off your final bill. Card entry would go here. In this demo nothing is charged.</p>
+          <div class="fakecard"><input disabled placeholder="Card number"><input disabled placeholder="MM/YY"><input disabled placeholder="CVC"></div>
+        </div>
+      </div>
+      <div class="err" id="berr"></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn btn-ghost" id="back" style="flex:0 0 96px">Back</button><button type="button" class="btn btn-primary" id="next" style="flex:1">Next</button></div>
+      <p class="fine" style="text-align:center">Final price depends on your vehicle and parts. You approve it before work starts.</p>
+    </form>
+  </div>
+  <div id="done" class="hidden confirm">
+    <div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+    <h2 style="font-size:24px">You're booked!</h2><p class="lead" style="margin:0">Your booking number</p>
+    <div class="big" id="bid"></div>
+    <dl class="kv" id="bkv"></dl>
+    <p style="margin-top:14px">Next: a mechanic claims your job and you get a text with their name. Another text when they are on the way.</p>
+    <p class="fine">Demo: no texts are sent and the deposit was not charged.</p>
+    <button class="btn btn-dark btn-block" onclick="closeBook(true)">Done</button>
+  </div>
+</div></div>
+
+<script src="/common.js"></script>
+<script>
+let CFG, step = 1;
+(async () => {
+  CFG = await brand();
+  $('#jobs').innerHTML = CFG.jobs.map(j => `<div class="job" data-job="${j.id}" onclick="openBook('${j.id}')"><div><h3>${esc(j.name)}</h3><p>${esc(j.note)}</p><div class="t">About ${esc(j.time)}</div></div><div class="price"><small>Starting at</small><b>${money(j.price)}</b></div></div>`).join('');
+  $('#jobSel').innerHTML = '<option value="">Choose a repair</option>' + CFG.jobs.map(j => `<option value="${j.id}">${esc(j.name)} (from ${money(j.price)})</option>`).join('');
+  $$('.areas').forEach(s => s.innerHTML = '<option value="">Choose your area</option>' + CFG.areas.map(a => `<option>${esc(a)}</option>`).join(''));
+  const days = []; for (let i = 0; i < 6; i++) { const d = new Date(); d.setDate(d.getDate() + i); days.push(d); }
+  $('#days').innerHTML = days.map((d, i) => { const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return `<button type="button" class="chip" data-v="${v}">${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</button>`; }).join('');
+  $('#wins').innerHTML = CFG.windows.map(w => `<button type="button" class="chip" data-v="${w}">${w}</button>`).join('');
+  [['#days', 'date'], ['#wins', 'window']].forEach(([box, name]) => $(box).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return;
+    $$('.chip', $(box)).forEach(x => x.classList.toggle('on', x === c)); $('#bform [name=' + name + ']').value = c.dataset.v; }));
+  $('#depAmt').textContent = money(CFG.deposit);
+})();
+function openBook(job) { $('#sheet').classList.remove('hidden'); document.body.style.overflow = 'hidden'; if (job) $('#jobSel').value = job; show(1); }
+function closeBook(reset) { $('#sheet').classList.add('hidden'); document.body.style.overflow = '';
+  if (reset) { $('#bform').reset(); $$('#bform .chip').forEach(c => c.classList.remove('on')); $('#flow').classList.remove('hidden'); $('#done').classList.add('hidden'); } }
+function show(n) { step = n; $$('[data-step]').forEach(s => s.classList.toggle('hidden', +s.dataset.step !== n)); $$('.progress i').forEach((p, i) => p.classList.toggle('on', i < n));
+  $('#back').style.visibility = n === 1 ? 'hidden' : 'visible'; $('#next').textContent = n === 3 ? 'Confirm booking' : 'Next'; $('#berr').textContent = '';
+  if (n === 3) { const f = data(), j = CFG.jobs.find(x => x.id === f.jobId); $('#sumJob').textContent = j.name; $('#sumWhen').textContent = `${fmtDate(f.date)}, ${f.window} · ${f.area}`; $('#sumPrice').textContent = money(j.price); } }
+const data = () => Object.fromEntries(new FormData($('#bform')));
+const REQ = { 1: { jobId: 'a repair', year: 'year', make: 'make', model: 'model' }, 2: { area: 'your area', date: 'a day', window: 'a time window' }, 3: { name: 'your name', phone: 'your phone' } };
+$('#back').onclick = () => show(step - 1);
+$('#next').onclick = async () => {
+  const f = data(), miss = Object.entries(REQ[step]).filter(([k]) => !String(f[k] || '').trim()).map(([, v]) => v);
+  if (miss.length) return $('#berr').textContent = 'Please add ' + miss.join(', ') + '.';
+  if (step === 1 && !/^\d{4}$/.test(f.year)) return $('#berr').textContent = 'Year should look like 2016.';
+  if (step === 3 && f.phone.replace(/\D/g, '').length < 10) return $('#berr').textContent = 'Phone needs 10 digits.';
+  if (step < 3) return show(step + 1);
+  $('#next').disabled = true;
+  try {
+    const r = await api('/api/bookings', f);
+    $('#bid').textContent = r.id;
+    $('#bkv').innerHTML = `<dt>Repair</dt><dd>${esc(r.jobName)}</dd><dt>Starting at</dt><dd>${money(r.price)}</dd><dt>When</dt><dd>${fmtDate(r.date)}, ${esc(r.window)}</dd><dt>Where</dt><dd>${esc(r.area)}</dd><dt>Deposit</dt><dd>${money(r.deposit)} (demo, not charged)</dd>`;
+    $('#flow').classList.add('hidden'); $('#done').classList.remove('hidden');
+  } catch (e) { $('#berr').textContent = e.message; } finally { $('#next').disabled = false; }
+};
+$('#qform').onsubmit = async e => { e.preventDefault(); $('#qerr').textContent = '';
+  try { const r = await api('/api/quotes', Object.fromEntries(new FormData(e.target))); $('#qid').textContent = r.id; e.target.classList.add('hidden'); $('#qdone').classList.remove('hidden'); }
+  catch (err) { $('#qerr').textContent = err.message; } };
+</script></body></html>
