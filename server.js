@@ -65,7 +65,7 @@ app.post('/api/login', (req, res) => {
 app.post('/api/logout', (req, res) => { res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0'); res.json({ ok: true }); });
 
 // ---------- public ----------
-app.get('/api/config', (req, res) => res.json({ brand: C.BRAND, tagline: C.TAGLINE, city: C.CITY, deposit: C.DEPOSIT, jobs: C.JOBS, areas: C.AREAS, windows: C.WINDOWS }));
+app.get('/api/config', (req, res) => res.json({ brand: C.BRAND, tagline: C.TAGLINE, city: C.CITY, deposit: C.DEPOSIT, jobs: C.JOBS, areas: C.AREAS, windows: C.WINDOWS, makes: C.MAKES, models: C.MODELS, popularWindow: C.POPULAR_WINDOW }));
 
 app.post('/api/bookings', (req, res) => {
   const b = req.body || {}; const j = jobById(b.jobId);

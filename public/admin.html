@@ -1,46 +1,49 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BRAND | Admin</title><meta name="theme-color" content="#0d1b2a"><link rel="stylesheet" href="/styles.css"></head><body>
+<title>BRAND | Admin</title><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="/styles.css"></head><body>
 <div class="demo-bar">Demo admin. Rows marked DEMO are sample data. Data resets on redeploy.</div>
-<header class="top"><div class="in"><a class="logo" href="/admin"><span class="mark"></span><span><span data-brand></span> <span style="font-weight:500;opacity:.7">Admin</span></span></a>
-<button class="btn btn-ghost btn-sm hidden" id="out" style="color:#fff;border-color:rgba(255,255,255,.3)">Log out</button></div></header>
-<div class="wrap">
-  <div id="login" class="login card hidden">
-    <h2>Admin login</h2>
-    <form id="lf"><label>Email</label><input name="email" autocomplete="username" placeholder="seven@demo"><label>Password</label><input name="password" type="password" autocomplete="current-password">
-    <div class="err" id="lerr"></div><button class="btn btn-primary btn-block" style="margin-top:12px">Log in</button></form>
-    <p class="fine">Demo account: seven@demo / admin123</p>
+<header class="nav"><div class="in"><a class="logo" href="/admin"><span class="mark"></span><span><span data-brand></span> <small>Admin</small></span></a>
+<button class="btn btn-plain btn-sm hidden" id="out">Log out</button></div></header>
+<div class="wrap wide">
+  <div id="login" class="login hidden">
+    <p class="eyebrow">Admin</p><h2>Welcome back.</h2>
+    <form id="lf" style="margin-top:22px" novalidate><label class="l" style="margin-top:0">Email</label><input name="email" autocomplete="username" placeholder="seven@demo" autocapitalize="none">
+    <label class="l">Password</label><input name="password" type="password" autocomplete="current-password">
+    <div class="fine" id="lerr" style="color:var(--err);margin-top:10px;min-height:18px"></div><button class="btn btn-primary btn-block" style="margin-top:8px">Log in</button></form>
+    <p class="fine center" style="margin-top:18px">Demo account: seven@demo / admin123</p>
   </div>
   <div id="app" class="hidden">
-    <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
-      <div><b>Platform cut</b><div class="fine">Mechanic payout = job price minus this cut. Updates mechanic dashboards live.</div></div>
-      <form id="cf" style="display:flex;gap:8px;align-items:center"><input id="cutIn" type="number" min="0" max="60" step="0.5" style="width:96px"> <b>%</b><button class="btn btn-primary btn-sm">Save</button></form>
+    <h1 class="title">Overview</h1>
+    <div class="cutcard">
+      <div><b style="font-size:19px;letter-spacing:-.02em">Platform cut</b><div class="fine" style="font-size:14px;max-width:340px">Mechanic payout = job price minus this cut. Mechanic dashboards update live.</div></div>
+      <form id="cf"><input id="cutIn" type="number" min="0" max="60" step="0.5" aria-label="Platform cut percent"><b style="font-size:20px">%</b><button class="btn btn-primary btn-sm">Save</button></form>
     </div>
-    <div class="stats" style="margin-top:12px" id="stats"></div>
-    <h2 style="font-size:22px;margin-top:22px">Bookings</h2>
+    <div class="stats" id="stats"></div>
+    <h2 class="sec">Bookings</h2>
     <div class="tbl"><table><thead><tr><th>#</th><th>Job</th><th>Customer</th><th>Where / when</th><th>Price</th><th>Payout</th><th>Mechanic</th><th>Status</th></tr></thead><tbody id="bk"></tbody></table></div>
-    <h2 style="font-size:22px;margin-top:22px">Quote requests</h2>
+    <h2 class="sec">Quote requests</h2>
     <div class="tbl"><table><thead><tr><th>#</th><th>Vehicle</th><th>Issue</th><th>Customer</th><th>Area</th></tr></thead><tbody id="qt"></tbody></table></div>
   </div>
 </div>
 <script src="/common.js"></script>
 <script>
-let timer; const LABEL = { open: 'Open', claimed: 'Claimed', enroute: 'En route', completed: 'Completed' };
+let timer, last = ''; const LABEL = { open: 'Open', claimed: 'Claimed', enroute: 'En route', completed: 'Completed' };
 brand();
 const dt = s => s ? '<span class="demo-tag">DEMO</span>' : '';
 async function load(first) {
   let d; try { d = await api('/api/admin/overview'); } catch (e) { if (e.status === 401) return showLogin(); return; }
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#out').classList.remove('hidden');
   if (first || document.activeElement !== $('#cutIn')) $('#cutIn').value = d.cut;
+  const sig = JSON.stringify(d); if (sig === last && !first) return; last = sig;
   const s = d.stats;
-  $('#stats').innerHTML = [['Bookings', s.total], ['Open', s.open], ['In progress', s.active], ['Completed', s.completed], ['Platform take (completed)', money(s.platformCompleted)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
-  $('#bk').innerHTML = d.bookings.map(b => `<tr data-id="${b.id}"><td><b>${b.id}</b>${dt(b.demo)}</td><td>${esc(b.jobName)}<div class="fine">${esc(b.year + ' ' + b.make + ' ' + b.model)}</div></td>
-    <td>${esc(b.name)}<div class="fine">${esc(b.phone)}</div></td><td>${esc(b.area)}<div class="fine">${fmtDate(b.date)}, ${esc(b.window)}</div></td>
-    <td>${money(b.price)}</td><td class="payout">${money(b.payout)}<div class="fine">cut ${money(b.platform)}</div></td><td class="mech">${b.mechanic ? esc(b.mechanic) : '<span class="fine">Unclaimed</span>'}</td>
-    <td><span class="st ${b.status}">${LABEL[b.status]}</span></td></tr>`).join('');
-  $('#qt').innerHTML = d.quotes.map(q => `<tr><td><b>${q.id}</b>${dt(q.demo)}</td><td>${esc([q.year, q.make, q.model].join(' '))}</td><td>${esc(q.issue)}</td><td>${esc(q.name)}<div class="fine">${esc(q.phone)}</div></td><td>${esc(q.area)}</td></tr>`).join('') || '<tr><td colspan="5" class="fine">No quote requests yet.</td></tr>';
+  $('#stats').innerHTML = [['Bookings', s.total], ['Open', s.open], ['In progress', s.active], ['Completed', s.completed], ['Platform take', money(s.platformCompleted)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('#bk').innerHTML = d.bookings.map(b => `<tr data-id="${b.id}"><td data-l="Booking"><b>${b.id}</b>${dt(b.demo)}</td><td data-l="Job"><span>${esc(b.jobName)}<div class="fine">${esc(b.year + ' ' + b.make + ' ' + b.model)}</div></span></td>
+    <td data-l="Customer"><span>${esc(b.name)}<div class="fine">${esc(b.phone)}</div></span></td><td data-l="Where / when"><span>${esc(b.area)}<div class="fine">${fmtDate(b.date)}, ${esc(b.window)}</div></span></td>
+    <td data-l="Price">${money(b.price)}</td><td class="payout" data-l="Payout"><span>${money(b.payout)}<div class="fine">cut ${money(b.platform)}</div></span></td><td class="mech" data-l="Mechanic">${b.mechanic ? esc(b.mechanic) : '<span class="fine">Unclaimed</span>'}</td>
+    <td data-l="Status"><span class="st ${b.status}">${LABEL[b.status]}</span></td></tr>`).join('');
+  $('#qt').innerHTML = d.quotes.map(q => `<tr><td data-l="Quote"><b>${q.id}</b>${dt(q.demo)}</td><td data-l="Vehicle">${esc([q.year, q.make, q.model].join(' '))}</td><td data-l="Issue"><span style="max-width:60%">${esc(q.issue)}</span></td><td data-l="Customer"><span>${esc(q.name)}<div class="fine">${esc(q.phone)}</div></span></td><td data-l="Area">${esc(q.area)}</td></tr>`).join('') || '<tr><td colspan="5" class="fine">No quote requests yet.</td></tr>';
 }
 function showLogin() { clearInterval(timer); $('#app').classList.add('hidden'); $('#out').classList.add('hidden'); $('#login').classList.remove('hidden'); }
-$('#cf').onsubmit = async e => { e.preventDefault(); try { const r = await api('/api/admin/settings', { cut: $('#cutIn').value }); toast('Platform cut set to ' + r.cut + '%.'); $('#cutIn').blur(); load(true); } catch (err) { toast(err.message); } };
+$('#cf').onsubmit = async e => { e.preventDefault(); try { const r = await api('/api/admin/settings', { cut: $('#cutIn').value }); toast('Platform cut set to ' + r.cut + '%.'); $('#cutIn').blur(); load(true); } catch (err) { toast(err.message, true); } };
 $('#lf').onsubmit = async e => { e.preventDefault(); $('#lerr').textContent = '';
   try { await api('/api/login', { ...Object.fromEntries(new FormData(e.target)), role: 'admin' }); start(); } catch (err) { $('#lerr').textContent = err.message; } };
 $('#out').onclick = async () => { await api('/api/logout', {}); showLogin(); };

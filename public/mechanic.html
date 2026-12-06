@@ -1,66 +1,75 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BRAND | Mechanic</title><meta name="theme-color" content="#0d1b2a"><link rel="stylesheet" href="/styles.css"></head><body>
+<title>BRAND | Mechanic</title><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="/styles.css"></head><body>
 <div class="demo-bar">Demo mechanic app. Jobs marked DEMO are sample data.</div>
-<header class="top"><div class="in"><a class="logo" href="/mechanic"><span class="mark"></span><span><span data-brand></span> <span style="font-weight:500;opacity:.7">Pro</span></span></a>
-<button class="btn btn-ghost btn-sm hidden" id="out" style="color:#fff;border-color:rgba(255,255,255,.3)">Log out</button></div></header>
+<header class="nav"><div class="in"><a class="logo" href="/mechanic"><span class="mark"></span><span><span data-brand></span> <small>Pro</small></span></a>
+<button class="btn btn-plain btn-sm hidden" id="out">Log out</button></div></header>
 
 <div class="wrap">
-  <div id="login" class="login card hidden">
-    <h2>Mechanic login</h2><p class="lead">Claim jobs near you. Get paid per job.</p>
-    <form id="lf"><label>Email</label><input name="email" autocomplete="username" placeholder="mike@demo"><label>Password</label><input name="password" type="password" autocomplete="current-password">
-    <div class="err" id="lerr"></div><button class="btn btn-primary btn-block" style="margin-top:12px">Log in</button></form>
-    <p class="fine">Demo accounts: mike@demo, luis@demo, dre@demo (password demo123)</p>
+  <div id="login" class="login hidden">
+    <p class="eyebrow">Mechanic login</p><h2>Claim jobs. Get paid.</h2><p class="lead" style="font-size:18px">Jobs near you, with the payout up front.</p>
+    <form id="lf" style="margin-top:22px" novalidate><label class="l" style="margin-top:0">Email</label><input name="email" autocomplete="username" placeholder="mike@demo" autocapitalize="none">
+    <label class="l">Password</label><input name="password" type="password" autocomplete="current-password">
+    <div class="fine" id="lerr" style="color:var(--err);margin-top:10px;min-height:18px"></div><button class="btn btn-primary btn-block" style="margin-top:8px">Log in</button></form>
+    <p class="fine center" style="margin-top:18px">Demo accounts: mike@demo, luis@demo, dre@demo<br>Password: demo123</p>
   </div>
   <div id="app" class="hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div><div class="fine">Signed in as</div><b id="me" style="font-size:18px"></b></div>
-      <div class="fine" style="text-align:right">Platform cut <b id="cut"></b><br>Payout = price minus cut</div>
-    </div>
-    <div class="tabs"><button class="on" data-tab="open">Open jobs <span id="nOpen"></span></button><button data-tab="mine">My jobs <span id="nMine"></span></button></div>
+    <div class="mute" style="font-size:15px" id="hi"></div>
+    <h1 class="title">Jobs</h1>
+    <div class="fine">Platform cut <b id="cut" style="color:var(--ink)"></b> &middot; Your payout = price minus cut</div>
+    <div class="kpis"><div class="kpi"><small>Open</small><b id="kOpen">0</b></div><div class="kpi"><small>Active</small><b id="kAct">0</b></div><div class="kpi"><small>Earned</small><b id="kEarn">$0</b></div></div>
+    <div class="seg" id="seg" data-i="0" role="tablist"><span class="thumb"></span><button class="on" data-tab="open" role="tab">Open jobs<span class="cnt" id="nOpen"></span></button><button data-tab="mine" role="tab">My jobs<span class="cnt" id="nMine"></span></button></div>
     <div id="list"></div>
   </div>
 </div>
 <script src="/common.js"></script>
 <script>
-let tab = 'open', state = null, timer;
-const LABEL = { claimed: 'Claimed', enroute: 'En route', completed: 'Completed' };
+let tab = 'open', state = null, timer, last = '';
+const STEPS = [['claimed', 'Claimed'], ['enroute', 'En route'], ['completed', 'Completed']];
 brand();
 async function load() {
-  try { state = await api('/api/mechanic/jobs'); } catch (e) { if (e.status === 401) return showLogin(); return; }
+  let s; try { s = await api('/api/mechanic/jobs'); } catch (e) { if (e.status === 401) return showLogin(); return; }
+  state = s;
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#out').classList.remove('hidden');
-  $('#me').textContent = state.me; $('#cut').textContent = state.cut + '%';
-  $('#nOpen').textContent = `(${state.open.length})`; $('#nMine').textContent = `(${state.mine.filter(j => j.status !== 'completed').length})`;
-  render();
+  $('#hi').textContent = 'Hi, ' + s.me.split(' ')[0]; $('#cut').textContent = s.cut + '%';
+  const active = s.mine.filter(j => j.status !== 'completed').length;
+  $('#nOpen').textContent = s.open.length; $('#nMine').textContent = active;
+  $('#kOpen').textContent = s.open.length; $('#kAct').textContent = active;
+  $('#kEarn').textContent = money(s.mine.filter(j => j.status === 'completed').reduce((a, j) => a + j.payout, 0));
+  const sig = JSON.stringify([tab, s.cut, s.open, s.mine]); if (sig === last) return; last = sig; render();
 }
 function showLogin() { clearInterval(timer); $('#app').classList.add('hidden'); $('#out').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+function stepper(st) {
+  const cur = STEPS.findIndex(x => x[0] === st);
+  return `<div class="stepper" aria-label="Status: ${STEPS[cur][1]}">${STEPS.map(([k, l], i) => `<div class="s ${i < cur || st === 'completed' ? 'done' : ''} ${i === cur && st !== 'completed' ? 'cur' : ''}" ${i === cur ? 'aria-current="step"' : ''}>${l}</div>`).join('')}</div>`;
+}
 function card(j, mine) {
   const demo = j.demo ? '<span class="demo-tag">DEMO</span>' : '';
   let acts = '';
-  if (!mine) acts = `<div class="acts"><button class="btn btn-primary" data-claim="${j.id}">Claim job</button></div>`;
-  else if (j.status === 'claimed') acts = `<div class="acts"><button class="btn btn-dark" data-st="enroute" data-id="${j.id}">I'm en route</button></div>`;
-  else if (j.status === 'enroute') acts = `<div class="acts"><button class="btn btn-primary" data-st="completed" data-id="${j.id}">Mark completed</button></div>`;
-  const contact = mine ? `<div class="contact"><b>${esc(j.name)}</b> &middot; <a href="tel:${esc(j.phone)}">${esc(j.phone)}</a><br>${esc(j.address || '')}${j.notes ? '<br><i>' + esc(j.notes) + '</i>' : ''}</div>` : '';
-  return `<div class="jc" data-job="${j.id}"><div class="h"><div><h3>${esc(j.jobName)}${demo}</h3>
-    <div class="meta">${esc(j.area)} &middot; ${fmtDate(j.date)}, ${esc(j.window)}</div><div class="meta">${esc(j.vehicle)} &middot; #${j.id}</div>
-    ${mine ? `<div style="margin-top:6px"><span class="st ${j.status}">${LABEL[j.status]}</span></div>` : ''}</div>
-    <div class="pay"><small>Your payout</small><b class="payout">${money(j.payout)}</b><small>of ${money(j.price)}</small></div></div>${contact}${acts}</div>`;
+  if (!mine) acts = `<div class="acts"><button class="btn btn-primary btn-block" data-claim="${j.id}">Claim job</button></div>`;
+  else if (j.status === 'claimed') acts = `<div class="acts"><button class="btn btn-primary btn-block" data-st="enroute" data-id="${j.id}">I'm on my way</button></div>`;
+  else if (j.status === 'enroute') acts = `<div class="acts"><button class="btn btn-primary btn-block" data-st="completed" data-id="${j.id}">Mark completed</button></div>`;
+  const contact = mine ? `<div class="contact"><b>${esc(j.name)}</b> &middot; <a href="tel:${esc(j.phone)}">${esc(j.phone)}</a><br>${esc(j.address || '')}${j.notes ? '<br><i class="mute">' + esc(j.notes) + '</i>' : ''}</div>` : '';
+  return `<div class="jc ${j.status}" data-job="${j.id}" data-status="${j.status}"><div class="h"><div><h3>${esc(j.jobName)}${demo}</h3>
+    <div class="meta">${esc(j.area)} &middot; ${fmtDate(j.date)}, ${esc(j.window)}</div><div class="meta">${esc(j.vehicle)} &middot; #${j.id}</div></div>
+    <div class="pay"><small>Your payout</small><b class="payout">${money(j.payout)}</b><small>of ${money(j.price)}</small></div></div>${mine ? stepper(j.status) : ''}${contact}${acts}</div>`;
 }
 function render() {
   const items = tab === 'open' ? state.open : state.mine;
-  $('#list').innerHTML = items.length ? items.map(j => card(j, tab === 'mine')).join('') : `<div class="empty">${tab === 'open' ? 'No open jobs right now. New ones show up here automatically.' : 'No jobs yet. Claim one from Open jobs.'}</div>`;
+  $('#list').innerHTML = items.length ? items.map(j => card(j, tab === 'mine')).join('') : `<div class="empty">${tab === 'open' ? 'No open jobs right now.<br>New ones show up here on their own.' : 'Nothing here yet.<br>Claim a job from Open jobs.'}</div>`;
 }
-$$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; $$('.tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+$$('#seg button').forEach(b => b.onclick = () => { tab = b.dataset.tab; $('#seg').dataset.i = tab === 'open' ? 0 : 1; last = ''; load(); });
 $('#list').addEventListener('click', async e => {
-  const c = e.target.closest('[data-claim]'), s = e.target.closest('[data-st]');
+  const c = e.target.closest('[data-claim]'), s = e.target.closest('[data-st]'); if (!c && !s) return;
+  const btn = c || s, card = btn.closest('.jc'); btn.disabled = true;
   try {
-    if (c) { c.disabled = true; await api(`/api/mechanic/jobs/${c.dataset.claim}/claim`, {}); toast('Job claimed. It is in My jobs now.'); }
-    if (s) { s.disabled = true; await api(`/api/mechanic/jobs/${s.dataset.id}/status`, { status: s.dataset.st }); toast(s.dataset.st === 'enroute' ? 'Customer notified you are on the way (demo).' : 'Nice work. Job completed.'); }
-  } catch (err) { toast(err.message); }
-  load();
+    if (c) { await api(`/api/mechanic/jobs/${c.dataset.claim}/claim`, {}); card.classList.add('out'); toast('Claimed. It is in My jobs now.'); await new Promise(r => setTimeout(r, 260)); }
+    if (s) { await api(`/api/mechanic/jobs/${s.dataset.id}/status`, { status: s.dataset.st }); toast(s.dataset.st === 'enroute' ? 'On your way. Customer notified (demo).' : 'Nice work. Job completed.'); }
+  } catch (err) { toast(err.message, true); if (err.status === 409 && c) card.classList.add('out'); }
+  last = ''; load();
 });
 $('#lf').onsubmit = async e => { e.preventDefault(); $('#lerr').textContent = '';
   try { await api('/api/login', { ...Object.fromEntries(new FormData(e.target)), role: 'mechanic' }); start(); } catch (err) { $('#lerr').textContent = err.message; } };
-$('#out').onclick = async () => { await api('/api/logout', {}); showLogin(); };
+$('#out').onclick = async () => { await api('/api/logout', {}); last = ''; showLogin(); };
 function start() { load(); clearInterval(timer); timer = setInterval(load, 4000); }
 start();
 </script></body></html>

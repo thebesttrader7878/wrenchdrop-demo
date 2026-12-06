@@ -22,6 +22,22 @@ module.exports = {
     { id: 'inspection', name: 'Pre-purchase inspection', price: 129, time: '1 hr', note: 'Buying used? We check it before you pay.' }
   ],
   AREAS: ['Downtown', 'Uptown', 'Deep Ellum', 'Oak Lawn', 'Bishop Arts', 'Oak Cliff', 'Lakewood', 'Lower Greenville', 'East Dallas', 'Knox/Henderson', 'Design District', 'Cedars', 'Fair Park', 'Medical District', 'Love Field', 'Preston Hollow', 'North Dallas', 'Lake Highlands', 'Pleasant Grove', 'Irving', 'Garland', 'Richardson', 'Mesquite', 'Other (type it in)'],
+  MAKES: ['Toyota', 'Honda', 'Ford', 'Chevrolet', 'Nissan', 'Jeep', 'Hyundai', 'Kia', 'BMW', 'Mercedes-Benz', 'GMC', 'Dodge', 'Other'],
+  MODELS: {
+    Toyota: ['Camry', 'Corolla', 'RAV4', 'Tacoma', 'Tundra', 'Highlander', 'Prius'],
+    Honda: ['Civic', 'Accord', 'CR-V', 'Pilot', 'Odyssey'],
+    Ford: ['F-150', 'Escape', 'Explorer', 'Focus', 'Fusion', 'Mustang'],
+    Chevrolet: ['Silverado', 'Equinox', 'Malibu', 'Tahoe', 'Cruze', 'Traverse'],
+    Nissan: ['Altima', 'Rogue', 'Sentra', 'Frontier', 'Maxima'],
+    Jeep: ['Wrangler', 'Grand Cherokee', 'Cherokee', 'Compass'],
+    Hyundai: ['Elantra', 'Sonata', 'Tucson', 'Santa Fe'],
+    Kia: ['Optima', 'Soul', 'Sorento', 'Forte', 'Sportage'],
+    BMW: ['3 Series', '5 Series', 'X3', 'X5'],
+    'Mercedes-Benz': ['C-Class', 'E-Class', 'GLC'],
+    GMC: ['Sierra', 'Terrain', 'Acadia', 'Yukon'],
+    Dodge: ['Charger', 'Challenger', 'Ram 1500', 'Durango']
+  },
+  POPULAR_WINDOW: '10 AM to 12 PM',
   WINDOWS: ['8 to 10 AM', '10 AM to 12 PM', '12 to 2 PM', '2 to 4 PM', '4 to 6 PM', '6 to 8 PM'],
   MECHANICS: [
     { id: 'm1', email: 'mike@demo', password: 'demo123', name: 'Mike R.' },
